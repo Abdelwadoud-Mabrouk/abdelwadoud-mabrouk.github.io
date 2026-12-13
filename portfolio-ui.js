@@ -89,16 +89,17 @@
     if (box.dataset.demo === 'rides') {
       const approach = Number(box.querySelector('[data-approach]').value);
       box.querySelector('[data-approach-value]').textContent = String(approach);
+      const timeA = 8 + approach;
+      const timeB = 5 + 2;
+      const rateA = 8 / timeA;
+      const rateB = 5 / timeB;
+      const format = value => value.toLocaleString(en ? 'en-GB' : 'de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      box.querySelector('[data-rates]').textContent = 'A = 8 / ' + timeA + ' ≈ ' + format(rateA) + ' · B = 5 / ' + timeB + ' ≈ ' + format(rateB);
       if (select.selectedIndex === 1) {
-        const rateA = 8 / (8 + approach);
-        if (en) {
-          answer = approach === 0 ? 'Both rides are equally efficient.' : 'Ride B wins.';
-          detail = 'Points per unit of time: A ' + rateA.toFixed(2) + ', B 1.00. Ride A takes ' + (8 + approach) + ' time units and B takes 5.';
-        } else {
-        answer = approach === 0 ? 'Beide Fahrten sind gleich effizient.' : 'Fahrt B hat Vorrang.';
-        detail = 'Punkte pro Zeiteinheit für A: ' + rateA.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2})
-          + '. Für B: 1,00. Fahrt A bindet das Taxi für ' + (8 + approach) + ', Fahrt B für 5 Zeiteinheiten.';
-        }
+        const winner = rateA > rateB ? 'A' : 'B';
+        answer = en ? 'Ride ' + winner + ' wins.' : 'Fahrt ' + winner + ' hat Vorrang.';
+        detail = en ? 'A takes ' + timeA + ' time units, B takes 7. ' + winner + ' earns more points per time unit.'
+          : 'A dauert ' + timeA + ' Zeiteinheiten, B dauert 7. ' + winner + ' bringt mehr Punkte pro Zeiteinheit.';
       }
     }
     box.querySelector('[data-answer]').textContent = answer;
