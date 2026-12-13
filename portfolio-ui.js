@@ -17,6 +17,14 @@
   const menuButton = document.querySelector('[data-menu-button]');
   const menu = document.getElementById('hauptnavigation');
   const themeButton = document.querySelector('[data-theme-button]');
+  const en = root.lang === 'en';
+  const langLink = document.querySelector('[data-language]');
+  if (langLink && !singleFile) {
+    const path = location.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+    const updateLanguage = () => { langLink.href = (en ? '' : '/en') + path + location.hash; };
+    updateLanguage();
+    window.addEventListener('hashchange', updateLanguage);
+  }
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   let pendingScroll = false;
   const homeTitle = document.title;
@@ -34,7 +42,7 @@
   function setMenu(open, restoreFocus = false) {
     menu.classList.toggle('open', open);
     menuButton.setAttribute('aria-expanded', String(open));
-    menuButton.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+    menuButton.setAttribute('aria-label', en ? (open ? 'Close menu' : 'Open menu') : (open ? 'Menü schließen' : 'Menü öffnen'));
     if (restoreFocus) menuButton.focus();
   }
 
@@ -83,9 +91,14 @@
       box.querySelector('[data-approach-value]').textContent = String(approach);
       if (select.selectedIndex === 1) {
         const rateA = 8 / (8 + approach);
+        if (en) {
+          answer = approach === 0 ? 'Both rides are equally efficient.' : 'Ride B wins.';
+          detail = 'Points per unit of time: A ' + rateA.toFixed(2) + ', B 1.00. Ride A takes ' + (8 + approach) + ' time units and B takes 5.';
+        } else {
         answer = approach === 0 ? 'Beide Fahrten sind gleich effizient.' : 'Fahrt B hat Vorrang.';
         detail = 'Punkte pro Zeiteinheit für A: ' + rateA.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2})
           + '. Für B: 1,00. Fahrt A bindet das Taxi für ' + (8 + approach) + ', Fahrt B für 5 Zeiteinheiten.';
+        }
       }
     }
     box.querySelector('[data-answer]').textContent = answer;
@@ -153,7 +166,7 @@
       try { localStorage.removeItem('am-portfolio-theme'); } catch { /* Speicher ist optional. */ }
       delete root.dataset.theme;
       syncTheme();
-      target.closest('article').querySelector('[data-theme-status]').textContent = 'Die Anzeige folgt wieder der Systemeinstellung.';
+      target.closest('article').querySelector('[data-theme-status]').textContent = en ? 'Using your system theme.' : 'Die Anzeige folgt wieder der Systemeinstellung.';
       return;
     }
     if (target.closest('[data-menu-button]')) {
@@ -186,7 +199,7 @@
   document.addEventListener('input', event => {
     if (event.target.matches('[data-approach]')) updateDemo(event.target.closest('[data-demo]'));
   });
-  const desktop = matchMedia('(min-width: 800px)');
+  const desktop = matchMedia('(min-width: 1000px)');
   desktop.addEventListener('change', () => setMenu(false));
   systemTheme.addEventListener('change', syncTheme);
   window.addEventListener('scroll', requestNavigationUpdate, { passive: true });
